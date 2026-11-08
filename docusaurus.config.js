@@ -123,6 +123,12 @@ const config = {
             label: '实验室',
             position: 'left',
           },
+          // 中外历史对齐时间轴（中国 lane 与外国 lane 共用一条年份轴）
+          {
+            to: '/history',
+            label: '历史',
+            position: 'left',
+          },
           // 文档入口（默认打开文档首页 /docs/0）
           {
             to: '/docs/0',
@@ -165,6 +171,7 @@ const config = {
             title: '资源导航',
             items: [
               {label: '知识地图', to: '/map'},
+              {label: '中外历史时间轴', to: '/history'},
               {label: '文档首页', to: '/docs/0'},
               {label: '学习三大目标', to: '/docs/intro/1'},
               {label: '建站参考', to: '/docs/docusaurus/1'},

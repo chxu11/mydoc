@@ -1,0 +1,157 @@
+.wrap {
+  margin: 1rem 0;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.tab {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 999px;
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.tabOn {
+  background: var(--ifm-color-primary);
+  border-color: var(--ifm-color-primary);
+  color: #fff;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--ifm-font-color-base);
+}
+
+.svg text {
+  font-size: 11px;
+  fill: currentColor;
+}
+
+.band {
+  cursor: pointer;
+}
+
+.band rect {
+  fill: var(--ifm-color-emphasis-100);
+}
+
+.bandAlt {
+  fill: var(--ifm-color-emphasis-200);
+}
+
+.band:hover rect {
+  fill: var(--ifm-color-emphasis-300);
+}
+
+.band text {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.axis {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.tick line {
+  stroke: currentColor;
+}
+
+.tick text {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.event {
+  cursor: pointer;
+}
+
+.event line {
+  stroke-width: 1;
+}
+
+.event circle {
+  stroke: none;
+}
+
+.event:hover text {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.cn circle,
+.cn line {
+  fill: #c0392b;
+  stroke: #c0392b;
+}
+
+.cn text {
+  fill: #c0392b;
+}
+
+.world circle,
+.world line {
+  fill: #2e6da4;
+  stroke: #2e6da4;
+}
+
+.world text {
+  fill: #2e6da4;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: baseline;
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+
+.legendCn {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.legendWorld {
+  color: #2e6da4;
+  font-weight: 600;
+}
+
+.legendNote {
+  color: var(--ifm-color-emphasis-700);
+}
+
+[data-theme='dark'] .cn circle,
+[data-theme='dark'] .cn line {
+  fill: #e57373;
+  stroke: #e57373;
+}
+
+[data-theme='dark'] .cn text,
+[data-theme='dark'] .legendCn {
+  fill: #e57373;
+  color: #e57373;
+}
+
+[data-theme='dark'] .world circle,
+[data-theme='dark'] .world line {
+  fill: #64b5f6;
+  stroke: #64b5f6;
+}
+
+[data-theme='dark'] .world text,
+[data-theme='dark'] .legendWorld {
+  fill: #64b5f6;
+  color: #64b5f6;
+}

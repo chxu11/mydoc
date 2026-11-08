@@ -294,5 +294,13 @@
     "type": "image/svg+xml",
     "sha1": "7baacaeac42c75bb85cb955a3e1f5f80c81cab94",
     "fetchedAt": "2026-10-31"
+  },
+  "polyfork-hero.png": {
+    "source": "https://polyfork.dev/",
+    "upstreamName": "polyfork.dev homepage hero (screenshot)",
+    "bytes": 474779,
+    "type": "image/png",
+    "sha1": "1e93115999693d9355c24904e96365524094a9aa",
+    "fetchedAt": "2026-11-08"
   }
 }

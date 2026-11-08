@@ -35,11 +35,13 @@ const STYLE = {
   react: {color: '#2e8555', kind: 'code'},
   rust: {color: '#b7410e', kind: 'code'},
   python: {color: '#3776ab', kind: 'code'},
+  harmonyos: {color: '#c7000b', kind: 'code'},
   patterns: {color: '#c2185b', kind: 'knowledge'},
   math: {color: '#5e35b1', kind: 'knowledge'},
   physics: {color: '#00838f', kind: 'knowledge'},
   education: {color: '#ef6c00', kind: 'knowledge'},
   poetry: {color: '#8d6e63', kind: 'knowledge'},
+  history: {color: '#5d4037', kind: 'knowledge'},
 };
 const SKIP = new Set(['intro', 'docusaurus', 'java']);
 
