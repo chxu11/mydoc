@@ -43,6 +43,9 @@ jobs:
       # 依赖上一步的 build/ 产物，必须排在构建之后
       - name: 实验室回归校验
         run: npm run check:lab
+      # 心得写作台：slug/markdown 骨架 / 「今天读了」清单 / 进度时间戳
+      - name: 心得写作台自测
+        run: npm run check:note
 
       - name: 上传构建产物
         if: github.event_name != 'pull_request'

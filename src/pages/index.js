@@ -65,6 +65,10 @@ export default function Home() {
           <span className={styles.sep} aria-hidden="true">
             ·
           </span>
+          <Link to="/notes">每日心得</Link>
+          <span className={styles.sep} aria-hidden="true">
+            ·
+          </span>
           <Link to="/map">知识地图</Link>
           <span className={styles.sep} aria-hidden="true">
             ·

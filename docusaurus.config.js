@@ -39,7 +39,7 @@ const config = {
       {
         hashed: true,
         language: ['en', 'zh'], // 支持中英文
-        indexBlog: false, // 博客已禁用
+        indexBlog: true, // 心得（notes）纳入站内搜索
         indexDocs: true,
       },
     ],
@@ -76,7 +76,28 @@ const config = {
           remarkPlugins: [require('remark-math').default],
           rehypePlugins: [[require('rehype-katex').default, {output: 'htmlAndMathml'}]],
         },
-        blog: false, // 禁用博客
+        blog: {
+          // 「每日心得」：公开博客形态，路由 /notes
+          routeBasePath: 'notes',
+          blogTitle: '每日心得',
+          blogDescription: '每天读了点什么、想通了什么、还想追什么。',
+          showReadingTime: true,
+          blogSidebarTitle: '近期心得',
+          blogSidebarCount: 'ALL',
+          onInlineTags: 'warn',
+          onInlineAuthors: 'warn',
+          // 心得正文也支持 $...$ 行内公式（与 docs/math 同一套 KaTeX 配置）
+          remarkPlugins: [require('remark-math').default],
+          rehypePlugins: [[require('rehype-katex').default, {output: 'htmlAndMathml'}]],
+          // RSS 订阅
+          feedOptions: {
+            type: 'rss',
+            title: '胖头鱼学习网站 · 每日心得',
+            description: '每天读了点什么、想通了什么、还想追什么。',
+            copyright: `Copyright © ${new Date().getFullYear()} 胖头鱼学习网站`,
+            xslt: false,
+          },
+        },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
@@ -135,6 +156,12 @@ const config = {
             label: '文档',
             position: 'left',
           },
+          // 每日心得（公开博客：按日期倒序、标签归档、RSS）
+          {
+            to: '/notes',
+            label: '心得',
+            position: 'left',
+          },
           // 六大学习栏目（下拉直达各栏首页；清单来自 src/data/columns.cjs）
           {
             type: 'dropdown',
@@ -172,6 +199,7 @@ const config = {
             items: [
               {label: '知识地图', to: '/map'},
               {label: '中外历史时间轴', to: '/history'},
+              {label: '每日心得', to: '/notes'},
               {label: '文档首页', to: '/docs/0'},
               {label: '学习三大目标', to: '/docs/intro/1'},
               {label: '建站参考', to: '/docs/docusaurus/1'},
