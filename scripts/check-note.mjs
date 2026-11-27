@@ -48,13 +48,14 @@ function check(name, fn) {
 const now = Date.now();
 const yesterday = now - 24 * 3600 * 1000;
 
-check('slug：ASCII 标题转成 URL 友好形式', () => {
+check('slug：标题转成 URL 友好形式并保留中文', () => {
   assert.equal(slugify('Fourier Analysis'), 'fourier-analysis');
-  assert.equal(slugify('  Bayes  定理! '), 'bayes');
+  assert.equal(slugify('  Bayes  定理! '), 'bayes-定理');
 });
 
-check('slug：纯中文标题回退为 note（不产生空 slug）', () => {
-  assert.equal(slugify('今天想通了什么'), 'note');
+check('slug：中文标题保留字母数字，空标题回退为 note', () => {
+  assert.equal(slugify('今天想通了什么'), '今天想通了什么');
+  assert.equal(slugify('Bayes 定理!'), 'bayes-定理');
   assert.equal(slugify(''), 'note');
 });
 

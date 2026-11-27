@@ -1,4 +1,5 @@
 import React from 'react';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import {tracks} from '@site/src/data/tracks';
 import {readProgress, readProgressTimes, readOnDay, dateKey} from '@site/src/utils/progress';
 import {slugify, buildNoteMarkdown} from '@site/src/utils/note';
@@ -32,23 +33,88 @@ export default function NoteComposer() {
   const [title, setTitle] = React.useState('');
   const [body, setBody] = React.useState('');
   const [copied, setCopied] = React.useState('');
+  const [publishing, setPublishing] = React.useState(false);
+  const [publishState, setPublishState] = React.useState('idle');
+  const [publishMessage, setPublishMessage] = React.useState('');
+  const [publishUrl, setPublishUrl] = React.useState('');
+  const apiBase = useBaseUrl('/functions/v1/app');
 
   // 面板内容依赖 localStorage，只在客户端挂载后渲染（SSR 阶段没有这些数据）。
-  // 这是作者自己的写作台，不给普通访客看：开发环境直接可用，
-  // 线上需带 ?compose=1 参数才出现（书签这个链接即可）。
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => {
     const isDev = process.env.NODE_ENV === 'development';
     const hasParam = new URLSearchParams(window.location.search).has('compose');
-    // 首次用 ?compose=1 打开后记住，之后不必再带参数
     const remembered = window.localStorage.getItem('mydoc:composer') === 'on';
-    if (isDev || hasParam || remembered) {
+    const pathname = window.location.pathname.replace(/\/+$/, '');
+    const isNotesPage = /\/notes$/.test(pathname);
+    if (isDev || hasParam || remembered || isNotesPage) {
       if (hasParam && !isDev) {
         window.localStorage.setItem('mydoc:composer', 'on');
       }
       setMounted(true);
     }
   }, []);
+
+  React.useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    setPublishState('loading');
+    setPublishMessage('正在检查发布权限…');
+    setPublishUrl('');
+
+    fetch(`${apiBase}/api/notes/status`, {
+      credentials: 'same-origin',
+      headers: {accept: 'application/json'},
+    })
+      .then(async (response) => {
+        if (cancelled) return;
+        if (response.status === 401) {
+          setPublishState('login');
+          setPublishMessage('登录 Qoder 后即可发布心得。');
+          return;
+        }
+        if (response.status === 403) {
+          setPublishState('forbidden');
+          setPublishMessage('当前账号没有发布心得的权限。');
+          return;
+        }
+        if (!response.ok) {
+          setPublishState('unavailable');
+          setPublishMessage('当前部署未启用在线发布，可下载或复制 Markdown。');
+          return;
+        }
+        const data = await response.json();
+        if (!data?.ok) {
+          setPublishState('unavailable');
+          setPublishMessage('发布服务返回异常，可下载或复制 Markdown。');
+          return;
+        }
+        if (!data.configured) {
+          setPublishState('unavailable');
+          setPublishMessage('在线发布尚未配置，可下载或复制 Markdown。');
+          return;
+        }
+        if (!data.authorized) {
+          setPublishState('forbidden');
+          setPublishMessage('当前 Qoder 账号不是心得作者。');
+          return;
+        }
+        setPublishState('ready');
+        setPublishMessage('发布后会提交到 GitHub，并由 CI 自动更新网站。');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setPublishState('unavailable');
+        setPublishMessage('无法连接发布服务，可下载或复制 Markdown。');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, apiBase]);
 
   if (!mounted) {
     return null;
@@ -79,6 +145,58 @@ export default function NoteComposer() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  };
+
+  const publish = async () => {
+    const publishTitle = title.trim();
+    const publishBody = body.trim();
+    if (!publishTitle || !publishBody) {
+      setPublishMessage('请先填写标题和正文。');
+      return;
+    }
+
+    setPublishing(true);
+    setPublishMessage('正在提交到 GitHub…');
+    setPublishUrl('');
+    try {
+      const response = await fetch(`${apiBase}/api/notes/publish`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({
+          title: publishTitle,
+          body: publishBody,
+          slug,
+          date,
+          markdown: buildMarkdown({title: publishTitle, body: publishBody, slug, date}),
+        }),
+      });
+      const data = await response.json().catch(() => null);
+      if (response.status === 401) {
+        setPublishState('login');
+        setPublishMessage('请先登录 Qoder 后再发布。');
+        return;
+      }
+      if (response.status === 403) {
+        setPublishState('forbidden');
+        setPublishMessage('当前账号没有发布心得的权限。');
+        return;
+      }
+      if (!response.ok || !data?.ok) {
+        setPublishMessage(data?.error?.message || '发布失败，请稍后重试。');
+        return;
+      }
+      setPublishMessage(
+        data.unchanged
+          ? '内容没有变化，已经是最新。'
+          : '已提交到 GitHub，CI 发布后网站会自动更新。',
+      );
+      setPublishUrl(data.commit_url || data.html_url || '');
+    } catch (err) {
+      setPublishMessage('网络请求失败，请稍后重试；也可以先下载 Markdown。');
+    } finally {
+      setPublishing(false);
+    }
   };
 
   return (
@@ -131,7 +249,14 @@ export default function NoteComposer() {
           <pre className={styles.preview}>{markdown}</pre>
 
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={download}>
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={publish}
+              disabled={publishing || publishState !== 'ready' || !title.trim() || !body.trim()}>
+              {publishing ? '发布中…' : '发布到 GitHub'}
+            </button>
+            <button type="button" className={styles.secondary} onClick={download}>
               下载 .md
             </button>
             <button type="button" onClick={copy}>
@@ -140,9 +265,21 @@ export default function NoteComposer() {
             {copied && <span className={styles.copied}>{copied}</span>}
           </div>
 
+          <p className={`${styles.publishStatus} ${styles[publishState]}`} role="status" aria-live="polite">
+            {publishMessage}
+            {publishUrl && (
+              <>
+                {' '}
+                <a href={publishUrl} target="_blank" rel="noreferrer">
+                  查看提交
+                </a>
+              </>
+            )}
+          </p>
+
           <p className={styles.tip}>
-            把下载的文件放进 <code>blog/posts/</code>，提交推送后 CI 自动发布到
-            <code>/notes</code>。文件名已含日期，日期倒序自动生效。
+            发布成功后，文件会提交到 <code>blog/posts/</code>，CI 自动构建并更新
+            <code>/notes</code>。相同日期和标题会更新同一篇心得。
           </p>
         </div>
       )}

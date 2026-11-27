@@ -6,7 +6,7 @@
  *   2. 点击后展开面板：标题输入、正文输入、markdown 预览、下载/复制按钮
  *   3. 输入标题与正文，预览随之更新，且 frontmatter 正确
  *   4. 「今天读了」清单出现，并随当天读过的教程变化
- *   5. 不带 ?compose=1 时按钮不出现（普通访客看不到用不了的功能）
+ *   5. 心得列表页直接显示入口；未配置后端时发布按钮禁用并提示降级
  *
  * 用法：node scripts/check-note-ui.mjs [baseUrl]
  * 需要一个已构建的 build/ 目录，以及本机 Edge/Chrome（--remote-debugging-port）。
@@ -128,6 +128,12 @@ try {
 
   /* 1. 带 ?compose=1 → 按钮出现 */
   await goto(`${BASE}/notes/?compose=1`);
+  await cdp.eval(
+    `window.localStorage.removeItem('mydoc:progress');
+     window.localStorage.removeItem('mydoc:progress:at');
+     return true;`,
+  );
+  await goto(`${BASE}/notes/?compose=1`);
   const hasButton = await cdp.eval(
     `return [...document.querySelectorAll('button')].some((b) => b.textContent.includes('写心得'));`,
   );
@@ -201,22 +207,38 @@ try {
     JSON.stringify(after),
   );
 
-  /* 5. 不带参数 → 按钮不出现（普通访客看不到用不了的功能）
-        注意：写作台首次用 ?compose=1 打开后会记住（mydoc:composer=on），
-        所以这条检查必须用全新的浏览器配置，否则本地记住的开关会让按钮继续出现。*/
-  await goto(`${BASE}/notes/`);
-  const noButton = await cdp.eval(
-    `return ![...document.querySelectorAll('button')].some((b) => b.textContent.includes('写心得'));`,
-  );
-  check('不带 ?compose=1 时普通访客看不到写作台（全新会话）', noButton === true);
-
-  // 用一个干净的 storage 复测：清掉记住开关后，按钮应当消失
+  /* 5. 心得列表页直接显示写作入口，未配置后端时发布按钮保持禁用。 */
   await cdp.eval(`window.localStorage.removeItem('mydoc:composer'); return true;`);
   await goto(`${BASE}/notes/`);
-  const afterClear = await cdp.eval(
+  const notesPageDebug = await cdp.eval(
+    `return {path: location.pathname, buttons: [...document.querySelectorAll('button')].map((b) => b.textContent.trim())};`,
+  );
+  const notesPageButton = notesPageDebug.buttons.some((text) => text.includes('写心得'));
+  check('不带参数时心得列表页也显示写作入口', notesPageButton === true, JSON.stringify(notesPageDebug));
+
+  await cdp.eval(
+    `const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('写心得'));
+     if (b) b.click();
+     return true;`,
+  );
+  await sleep(800);
+  const publishButton = await cdp.eval(
+    `const p = document.querySelector('[role="dialog"]');
+     const b = p && [...p.querySelectorAll('button')].find((x) => x.textContent.includes('发布到 GitHub'));
+     return b ? {disabled: b.disabled, label: b.textContent} : null;`,
+  );
+  check(
+    '未配置发布服务时显示降级提示并禁用发布按钮',
+    publishButton && publishButton.disabled === true,
+    JSON.stringify(publishButton),
+  );
+
+  // 非心得页面仍保持原来的按需显示策略。
+  await goto(`${BASE}/docs/poetry/9/`);
+  const hiddenElsewhere = await cdp.eval(
     `return ![...document.querySelectorAll('button')].some((b) => b.textContent.includes('写心得'));`,
   );
-  check('清掉记住开关后写作台不再出现', afterClear === true);
+  check('非心得页面不带参数时仍隐藏写作入口', hiddenElsewhere === true);
 } catch (err) {
   check('UI 自测执行', false, err.message);
 } finally {

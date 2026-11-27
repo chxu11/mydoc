@@ -122,9 +122,42 @@
   border-color: var(--ifm-color-primary);
 }
 
+.actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.actions .secondary {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
 .copied {
   color: var(--ifm-color-success, #2e8555);
   font-size: 0.8rem;
+}
+
+.publishStatus {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.publishStatus.ready {
+  color: var(--ifm-color-success, #2e8555);
+}
+
+.publishStatus.login,
+.publishStatus.forbidden,
+.publishStatus.unavailable {
+  color: var(--ifm-color-warning, #b7791f);
+}
+
+.publishStatus a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 .tip {

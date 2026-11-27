@@ -6,13 +6,14 @@
  * 读取进度由调用方（NoteComposer）传入。
  */
 
-/** 从标题生成 URL 友好的 slug：保留 ASCII 字母数字，其余折叠为短横线；中文等非 ASCII 走 fallback。 */
+/** 从标题生成 URL 友好的 slug：保留 Unicode 字母数字，其余折叠为短横线。 */
 export function slugify(title) {
-  const ascii = title
+  const slug = title
+    .normalize('NFKC')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '');
-  return ascii || 'note';
+  return slug || 'note';
 }
 
 /**

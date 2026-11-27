@@ -10,6 +10,7 @@
     "check:images": "node scripts/fetch-images.mjs --check",
     "note:new": "node scripts/new-note.mjs",
     "check:note": "node scripts/check-note.mjs",
+    "check:note-function": "node dev/check-note-function.mjs",
     "start": "docusaurus start",
     "build": "docusaurus build",
     "swizzle": "docusaurus swizzle",
