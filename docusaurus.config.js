@@ -1,6 +1,12 @@
 // @ts-check
 const { themes } = require('prism-react-renderer');
-const {navbarDropdownItems, footerLearningItems} = require('./src/data/columns.cjs');
+const {
+  subjectColumns,
+  programmingNavbarItems,
+  columnNavbarItems,
+  footerProgrammingItems,
+  footerColumnItems,
+} = require('./src/data/columns.cjs');
 
 // 站点地址可在部署时用环境变量覆盖（GitHub Pages / Qoder Sites 共用一份配置）
 const SITE_URL = process.env.SITE_URL || 'https://chxu11.github.io';
@@ -9,7 +15,7 @@ const BASE_URL = process.env.SITE_BASE_URL || '/mydoc/';
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: '胖头鱼学习网站',
-  tagline: '跨学科学习平台 · 编程 / 纹样 / 数学 / 物理 / 教育 / 诗歌文章',
+  tagline: `跨学科学习平台 · 编程 / ${subjectColumns.map((c) => c.name).join(' / ')}`,
   favicon: 'img/favicon.ico',
 
   url: SITE_URL,
@@ -126,11 +132,19 @@ const config = {
           src: 'img/logo.svg',
         },
         items: [
-          // 知识地图（学习主线的可视化导航）
+          // 学习栏目：独立学科直达；历史已包含在栏目中，不再单列。
           {
-            to: '/map',
-            label: '地图',
+            type: 'dropdown',
+            label: '栏目',
             position: 'left',
+            items: columnNavbarItems,
+          },
+          // 编程栏目独立成组，避免与学科栏目挤在同一层。
+          {
+            type: 'dropdown',
+            label: '编程',
+            position: 'left',
+            items: programmingNavbarItems,
           },
           // 概念坐标（跨栏目换乘枢纽，按概念重排站点）
           {
@@ -144,30 +158,11 @@ const config = {
             label: '实验室',
             position: 'left',
           },
-          // 中外历史对齐时间轴（中国 lane 与外国 lane 共用一条年份轴）
-          {
-            to: '/history',
-            label: '历史',
-            position: 'left',
-          },
-          // 文档入口（默认打开文档首页 /docs/0）
-          {
-            to: '/docs/0',
-            label: '文档',
-            position: 'left',
-          },
           // 每日心得（公开博客：按日期倒序、标签归档、RSS）
           {
             to: '/notes',
             label: '心得',
             position: 'left',
-          },
-          // 六大学习栏目（下拉直达各栏首页；清单来自 src/data/columns.cjs）
-          {
-            type: 'dropdown',
-            label: '栏目',
-            position: 'left',
-            items: navbarDropdownItems,
           },
           // 右侧：搜索 + 关于 + GitHub
           {
@@ -191,8 +186,12 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: '学习方向',
-            items: footerLearningItems,
+            title: '编程',
+            items: footerProgrammingItems,
+          },
+          {
+            title: '学科栏目',
+            items: footerColumnItems,
           },
           {
             title: '资源导航',

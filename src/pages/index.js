@@ -2,21 +2,27 @@ import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import {tracks, countOf} from '@site/src/data/tracks';
-import {columns} from '@site/src/data/columns.cjs';
+import {programmingColumns, subjectColumns} from '@site/src/data/columns.cjs';
 import {useProgress} from '@site/src/hooks/useProgress';
 import styles from './index.module.css';
 
-/* 六大栏目，彼此并列：入口与文案来自 columns.cjs，篇数由 tracks.js 派生 */
+/* 编程作为总入口，其余学科栏目并列；子栏目不再平铺到首页。 */
 const COLUMNS = [
-  {emoji: '💻', name: '编程', to: '/docs/0', meta: '前端 · Rust · Python · Java'},
-  ...columns
-    .filter((c) => c.cardHint)
-    .map((c) => ({
-      emoji: c.emoji,
-      name: c.name,
-      to: c.to,
-      meta: `${countOf(c.id)} 篇 · ${c.cardHint}`,
-    })),
+  {
+    id: 'programming',
+    emoji: '💻',
+    name: '编程',
+    to: '/docs/0',
+    featured: true,
+    meta: programmingColumns.map((c) => c.name.replace(/\s*\(.*\)/, '')).join(' · '),
+  },
+  ...subjectColumns.map((c) => ({
+    id: c.id,
+    emoji: c.emoji,
+    name: c.name,
+    to: c.to,
+    meta: `${countOf(c.id)} 篇 · ${c.cardHint}`,
+  })),
 ];
 
 export default function Home() {
@@ -32,12 +38,15 @@ export default function Home() {
   return (
     <Layout
       title={siteConfig.title}
-      description="跨学科学习目录：编程 / 纹样 / 数学 / 物理 / 教育 / 诗歌文章"
+      description={`跨学科学习目录：编程 / ${subjectColumns.map((c) => c.name).join(' / ')}`}
       noFooter>
       <div className={styles.page}>
         <div className={styles.grid}>
           {COLUMNS.map((c) => (
-            <Link key={c.name} to={c.to} className={styles.card}>
+            <Link
+              key={c.id}
+              to={c.to}
+              className={`${styles.card} ${c.featured ? styles.cardFeatured : ''}`}>
               <span className={styles.cardEmoji} aria-hidden="true">
                 {c.emoji}
               </span>

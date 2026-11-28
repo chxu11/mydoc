@@ -1,7 +1,7 @@
 ---
 title: '文档首页'
 slug: '/0'
-description: 胖头鱼学习网站文档首页：站点使用说明、写作规范、六大栏目（编程 / 纹样 / 数学 / 物理 / 教育 / 诗歌文章）。
+description: 胖头鱼学习网站文档首页：站点使用说明、写作规范、编程与学科栏目。
 tags: [指南]
 ---
 
@@ -9,7 +9,7 @@ import ColumnStats from '@site/src/components/ColumnStats';
 
 # 👋 欢迎来到胖头鱼学习网站
 
-这是一个基于 Docusaurus 搭建的**跨学科学习平台**，分为六大栏目：
+这是一个基于 Docusaurus 搭建的**跨学科学习平台**，分为编程与多个学科栏目：
 
 <ColumnStats />
 
@@ -36,7 +36,7 @@ tags: [前端]
 
 **其它约定**：
 
-- `tags` 只写**一个**——即所属栏目（前端 / Rust / Python / 纹样 / 数学 / 物理 / 教育 / 诗歌文章 / 建站参考 / 指南），与顶部「栏目」下拉一一对应，保证「标签」页简洁清晰
+- `tags` 只写**一个**——即所属栏目，与 `src/data/columns.cjs` 中的栏目定义保持一致，保证「标签」页简洁清晰
 
 - **新增一篇只需一个文件**：排序由文件名数字前缀决定；知识地图、首页卡片与本页**篇数**由 `scripts/gen-tracks.js` 从 frontmatter 自动扫描生成（缺 `slug`/`mapShort` 会在构建时报错）；上/下一篇链接建议用相对路径（如 `./04-state.md`），站内引用勿写死 baseUrl 前缀
 - 栏目显示名/排序/折叠状态维护在目录的 `_category_.json`；新增栏目同步 `src/data/columns.cjs` 与 `sidebars.js` 各一行

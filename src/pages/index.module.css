@@ -33,7 +33,7 @@
   letter-spacing: 0.02em;
 }
 
-/* --- 六栏并列网格 --- */
+/* --- 栏目卡片网格 --- */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -69,6 +69,10 @@
   text-decoration: none;
   color: var(--ifm-font-color-base);
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.cardFeatured {
+  grid-column: 1 / -1;
 }
 
 .card:hover {
