@@ -69,4 +69,4 @@ wrapperClassName: poetry-page
 
 </details>
 
-**上一**：[名联殿](../poetry/11-couplets.md)　·　**下一步**：想读得更系统，去[怎么读一本难书](../education/05-reading-hard-books.md)；或回[诗歌文章导读](../poetry/01-intro.md)复盘全部篇目。
+**上一**：[名联殿](../poetry/11-couplets.md)　·　**下一步**：续读[心得三则](../poetry/13-insights.md)；想读得更系统，可去[怎么读一本难书](../education/05-reading-hard-books.md)，或回[导读](../poetry/01-intro.md)复盘全部篇目。

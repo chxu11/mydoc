@@ -208,7 +208,7 @@ html[data-theme='dark'] {
 /* 层次感：16px/700 → 15px/600 → 14.4px/400 → 13.4px/400，字色逐级变浅 */
 /* ---------------------------------------- */
 
-/* 一级栏目：介绍 / 编程 / 纹样 / 数学 / 物理 / 教育 / 诗歌文章 */
+/* 一级栏目：介绍 / 编程 / 纹样 / 数学 / 物理 / 教育 / 诗歌文章 / 历史 */
 .theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link {
   font-size: 1rem;
   font-weight: 700;
@@ -216,7 +216,7 @@ html[data-theme='dark'] {
   color: var(--ifm-heading-color);
 }
 
-/* 二级分类：编程下的 前端 / Rust / Python / Java / 建站参考 */
+/* 二级分类：编程下的 前端 / Rust / Python / 鸿蒙 / 建站参考 */
 .theme-doc-sidebar-item-category-level-2 > .menu__list-item-collapsible > .menu__link {
   font-size: 0.94rem;
   font-weight: 600;

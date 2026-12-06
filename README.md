@@ -1,9 +1,9 @@
 # 胖头鱼学习网站
 
-一个 Docusaurus 3 搭建的中文学习站：**8 条知识线路 + 学习地图 + 可交互生成器（实验室）+ 阅读进度追踪**，部署在 GitHub Pages 的 `/mydoc/` 子路径。
+一个 Docusaurus 3 搭建的中文学习站：**10 条学习线路 + 学习地图 + 可交互生成器（实验室）+ 阅读进度追踪**，部署在 GitHub Pages 的 `/mydoc/` 子路径。
 
 - 线上地址：<https://chxu11.github.io/mydoc/>
-- 内容范围：前端（React）/ Rust / Python / 建站参考 / 纹样 / 数学 / 物理 / 教育 / 诗歌文章
+- 内容范围：前端（React）/ Rust / Python / 鸿蒙 / 建站参考 / 纹样 / 数学 / 物理 / 教育 / 诗歌文章 / 历史
 
 ---
 
@@ -30,8 +30,8 @@ npm run note:new -- --title "标题" # 新建一篇今日心得（见下）
 ```
 docs/                       # 正文，目录 = 栏目，文件名数字前缀 = 站点顺序
 ├── intro/                  # 导览（不进学习地图）
-├── react/  rust/  python/  docusaurus/     # 编程线
-├── patterns/  math/  physics/  education/  poetry/   # 知识线
+├── react/  rust/  python/  harmonyos/  docusaurus/   # 编程线
+├── patterns/  math/  physics/  education/  poetry/  history/   # 知识线
 └── <栏目>/_category_.json  # 该栏目的侧边栏显示名与折叠状态
 
 blog/                       # 每日心得（公开博客，路由 /notes）
