@@ -53,6 +53,8 @@ tags: [Rust]
     ↓
 阶段4 → ⭐ 所有权（Ownership）——Rust 的灵魂
     ↓
+专题 → GUI 框架对比与选型（GPUI 系 / NSH / Tauri 2，随时可插读）
+    ↓
 阶段5 → ⭐ 借用与生命周期
     ↓
 阶段6 → struct / enum / match / trait
