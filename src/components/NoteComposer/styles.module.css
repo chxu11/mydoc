@@ -46,6 +46,132 @@
   font-size: 0.82rem;
 }
 
+.drafts {
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px dashed var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.draftsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.8rem;
+}
+
+.draftBtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.draftBtns button,
+.importLabel {
+  padding: 4px 10px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ifm-font-color-base);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.draftBtns button:hover,
+.importLabel:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+.draftBtns button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.importLabel input {
+  display: none;
+}
+
+.draftList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 132px;
+  overflow-y: auto;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.draftList li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.draftItem {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 6px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.draftItem:hover {
+  color: var(--ifm-color-primary);
+}
+
+.draftTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draftMeta {
+  flex-shrink: 0;
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.74rem;
+}
+
+.draftDelete {
+  padding: 2px 8px;
+  border: none;
+  background: transparent;
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.draftDelete:hover {
+  color: var(--ifm-color-danger, #d9534f);
+}
+
+.draftStatus,
+.backupWarn {
+  margin: 8px 0 0;
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.backupWarn {
+  color: var(--ifm-color-warning, #b7791f);
+}
+
 .field {
   display: block;
   margin-bottom: 10px;
