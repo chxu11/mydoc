@@ -4,6 +4,9 @@
 # Production
 /build
 
+# QW Pages 发布产物（由 npm run build 生成）
+/pages
+
 # Generated files
 .docusaurus
 .cache-loader

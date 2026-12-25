@@ -177,3 +177,93 @@ SITE_URL=https://your.domain SITE_BASE_URL=/ npm run build
 ```
 
 `static/robots.txt` 里的 sitemap 地址需与 `SITE_URL` + `SITE_BASE_URL` 保持一致。
+
+---
+
+## 升级个人基础版后的优化路线（待实施）
+
+> 记录于 2026-12-25。当前账号为「个人免费版」，只能发布纯静态网页；**个人基础版（28 元/月，连续包月 22 元）解锁「发布网页的访问密码与数据库存储」**（可发布网页 5 → 10 个，每月 500 积分）。升级完成后按本文直接开工。价格与权益以 <https://qwenwork.cn/pricing> 为准。
+
+### 现状：哪些东西还只存在浏览器里
+
+| 功能 | 现状 | 位置 |
+|---|---|---|
+| 阅读进度 | 只写 `localStorage`：`mydoc:progress`（已读站点 id 集合）、`mydoc:progress:at`（id → 最近访问时间戳），换设备即丢 | `src/utils/progress.js`、`src/clientModules/trackProgress.js`、`src/hooks/useProgress.js` |
+| 进度展示 | 首页花园、学习地图、栏目统计都从 `progress.js` 读，靠 `mydoc:progress` 事件刷新 | `src/components/{Garden,MetroMap,ColumnStats}` |
+| 心得互动 | 纯 Markdown 静态页，无点赞 / 评论 / 阅读数 | `blog/posts/*.md` |
+| 站内写心得 | `NoteComposer` 走 `/api/notes/publish`（`functions/`），失败则降级为下载 `.md`；入口靠 `?compose=1` 门控 | `src/components/NoteComposer/index.js`、`src/utils/note.js` |
+| 发布形态 | GitHub Pages `/mydoc/`（CI）；QW Pages 静态版（`SITE_BASE_URL=/`，无数据库） | `docusaurus.config.js`、`pages/p-tkpdaas6kjk9/` |
+
+### 实施顺序（按价值 / 成本排序）
+
+| 优先级 | 优化 | 做什么 | 主要改动 | 验收 |
+|---|---|---|---|---|
+| P0 | 心得点赞 + 评论 + 阅读数 | 博文页底部加互动条；匿名访客用浏览器生成的 `visitor_id` 标识，点赞同人同篇只算一次 | 新建 `server/`（Node 入口 + `/api/*`）；`src/components/NoteReactions/` 挂到 blog post 组件；表 `note_reactions`、`note_comments`、`note_views` | 同一浏览器重复点赞不重复计数；评论刷新后仍在；清空 localStorage 可再赞 |
+| P1 | 阅读进度跨设备同步 | 先写本地再异步上报，登录/输入同一「同步码」后拉取合并（按 `last_read_at` 取较新）；未升级的纯静态访客仍走 localStorage | `src/utils/progress.js` 增加 `syncProgress()` / `mergeProgress()`；`trackProgress.js` 调上报；表 `reading_progress` | 断网时进度不丢、联网后补传；两台设备同一同步码进度一致 |
+| P2 | 站内写心得落库 + 口令发布 | 写作台草稿存库；发布用服务端校验的「发布口令」（替代 `?compose=1` 门控），口令只放服务端环境变量 | `NoteComposer` 改调 `/api/notes/draft`、`/api/notes/publish`；表 `note_drafts` | 错误口令被拒；手机写、电脑继续编辑同一草稿 |
+| P3 | 学习数据看板 | 基于 `reading_progress` 出个人统计页：累计已读、连续打卡天数、各栏目完成率 | 新页面 `/stats`；读 `src/data/tracks.json` 算完成率 | 数字与学习地图点亮站点数一致 |
+| P4 | 站内搜索热词 / 404 统计 | 前端埋点上报搜索词与 404 路径，汇总出补内容清单 | `src/theme/SearchBar` 或搜索插件钩子；表 `site_events` | 能按周导出 Top N 搜索词 |
+
+### 数据库表草案（首次 migration 可照抄，按实际需要删减）
+
+> 表名不加 `public.` 等 schema 前缀；全部用 `create table if not exists` 保证幂等。
+
+```sql
+create table if not exists note_reactions (
+  post_slug  text not null,              -- 心得 slug，如 2026-11-27-xxx
+  visitor_id text not null,              -- 浏览器生成的匿名 id
+  kind       text not null default 'like',
+  created_at timestamptz not null default now(),
+  primary key (post_slug, visitor_id, kind)
+);
+
+create table if not exists note_comments (
+  id         bigserial primary key,
+  post_slug  text not null,
+  visitor_id text not null,
+  nickname   text,
+  body       text not null check (char_length(body) between 1 and 500),
+  hidden     boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists note_views (
+  post_slug text not null,
+  visitor_id text not null,
+  viewed_at timestamptz not null default now(),
+  primary key (post_slug, visitor_id)
+);
+
+create table if not exists reading_progress (
+  sync_id      text not null,            -- 用户自设的同步码（匿名称谓）
+  station_id   text not null,            -- 形如 poetry/9，与 progress.js 的 ID_RE 一致
+  read_count   int  not null default 1,
+  first_read_at timestamptz not null default now(),
+  last_read_at  timestamptz not null default now(),
+  primary key (sync_id, station_id)
+);
+
+create table if not exists note_drafts (
+  id         bigserial primary key,
+  sync_id    text not null,
+  title      text,
+  body       text,
+  updated_at timestamptz not null default now(),
+  unique (sync_id)
+);
+```
+
+### 发布形态与技术约束（开工前先看）
+
+- **静态版和数据库版是两条线**：GitHub Pages 那套纯静态继续不动；数据库只挂在 QW Pages 的**动态网页**上，需提交 Node 入口（`package.json` + `server.js`，监听 `process.env.PORT` / `process.env.HOST`，默认 8081），发布时带 `with_database`。建议仓库新建 `server/`：把 `npm run build` 的产物（`SITE_BASE_URL=/`）作为静态目录托管，再挂 `/api/*`。
+- **数据只在服务端碰**：运行时由平台注入 `SUPABASE_URL`、`SUPABASE_ANON_KEY`、`SUPABASE_INSTANCE_ID`，只允许 `server/` 里读取；**绝不写进前端代码或提交到仓库**。
+- **发布流程**：升级后在新会话里依次 `qwenwork_pages_provision_database`（名称沿用「码头学习网站」）→ `qwenwork_pages_apply_migration`（上面 SQL）→ `qwenwork_pages_publish`（`category: "dynamic"`、`entrypoint`、`port`、`with_database: true`、`page_action: "create"`）。**同一会话内不要重复 provision**。
+- **没有内置注册登录**：先用「匿名 `visitor_id`（点赞/评论）+ 自设同步码（进度/草稿）+ 服务端发布口令（写心得）」这套轻量方案，别一开始做账号体系。
+- **定位边界**：官方明确这类发布网页面向轻量看板、表单、小工具，不适合高并发、会员付费类复杂站点；本站在此范围内，但数据库相关功能要做降级：接口超时或失败时回退到 localStorage，页面不白屏。
+- **幂等与安全**：所有 `ALTER` 加保护；评论长度/频率在服务端校验；管理操作（隐藏评论、发布心得）只认服务端口令；不要做破坏性 DML。
+
+### 升级后的第一件事（checklist）
+
+1. 确认账号档位已是「个人基础版」（设置 → 账户；或让我查一下套餐状态）；
+2. 新会话里说「给码头学习网站加数据库，先做 P0 点赞评论」，我会加载 QW Pages + 数据库流程，按 P0 建表、写 `server/`、发布动态版并回报公网地址；
+3. 动态版发布成功后，再决定是否把主域名入口迁到动态版（静态版保留作备份）。
