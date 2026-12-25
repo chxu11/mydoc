@@ -310,3 +310,9 @@ cargo run --example <示例名>
 - NSH：[nsh.dev](https://nsh.dev)、[longbridge/nsh](https://github.com/longbridge/nsh)
 - Tauri 2：[v2.tauri.app](https://v2.tauri.app)
 - 其他：[egui](https://github.com/emilk/egui)、[iced](https://github.com/iced-rs/iced)、[Slint](https://slint.dev)、[Dioxus](https://dioxuslabs.com)
+
+---
+
+## 🔗 相关心得
+
+- [rust gui框架（2026-12-24）](/notes/2026-12-24-rust-gui框架)：当日随手记下的一页体感笔记
