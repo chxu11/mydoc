@@ -132,7 +132,7 @@ export default function NoteComposer() {
         if (cancelled) return;
         if (response.status === 401) {
           setPublishState('login');
-          setPublishMessage('登录 Qoder 后即可发布心得。');
+          setPublishMessage('登录作者账号后即可发布心得。');
           return;
         }
         if (response.status === 403) {
@@ -158,7 +158,7 @@ export default function NoteComposer() {
         }
         if (!data.authorized) {
           setPublishState('forbidden');
-          setPublishMessage('当前 Qoder 账号不是心得作者。');
+          setPublishMessage('当前账号不是心得作者。');
           return;
         }
         setPublishState('ready');
@@ -327,7 +327,7 @@ export default function NoteComposer() {
       const data = await response.json().catch(() => null);
       if (response.status === 401) {
         setPublishState('login');
-        setPublishMessage('请先登录 Qoder 后再发布。');
+        setPublishMessage('请先登录后再发布。');
         return;
       }
       if (response.status === 403) {
