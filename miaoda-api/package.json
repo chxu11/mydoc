@@ -1,0 +1,18 @@
+{
+  "name": "mydoc-miaoda-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "胖头鱼学习网站 · 心得互动接口（P0：点赞 / 评论 / 阅读数）。Node >= 20；有 DATABASE_URL 时走 PostgreSQL，否则落本地 JSON 文件。",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node ../dev/check-api.mjs"
+  },
+  "optionalDependencies": {
+    "pg": "^8.13.0"
+  }
+}

@@ -1,0 +1,199 @@
+/* 心得详情页底部互动条：虚线分隔呼应文档页「换乘出口」的写法 */
+.wrap {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--ifm-color-emphasis-300);
+  font-size: 0.9rem;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.likeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 999px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.likeBtn:hover:not(:disabled) {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+.likeBtn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.liked {
+  border-color: var(--ifm-color-primary);
+  background: var(--ifm-color-primary-lightest);
+  color: var(--ifm-color-primary-darkest);
+}
+
+[data-theme='dark'] .liked {
+  background: var(--ifm-color-primary-darkest);
+  color: var(--ifm-color-primary-lightest);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--ifm-color-emphasis-700);
+  font-weight: 600;
+}
+
+.liked .count {
+  color: inherit;
+}
+
+.meta {
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.82rem;
+}
+
+.comments {
+  margin-top: 1rem;
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.empty {
+  margin: 0 0 0.75rem;
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.85rem;
+}
+
+.list {
+  list-style: none;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.item {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.itemHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.82rem;
+}
+
+.itemHead time {
+  color: var(--ifm-color-emphasis-600);
+  flex-shrink: 0;
+}
+
+.itemBody {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nickname,
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+}
+
+.nickname {
+  max-width: 240px;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.nickname:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--ifm-color-primary);
+}
+
+.formFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hint {
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.78rem;
+}
+
+.submit {
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: 999px;
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--ifm-color-primary-dark);
+}
+
+.submit:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.error,
+.notice {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.error {
+  color: var(--ifm-color-danger);
+}
+
+.notice {
+  color: var(--ifm-color-success-darkest);
+}
+
+[data-theme='dark'] .notice {
+  color: var(--ifm-color-success-lightest);
+}

@@ -46,6 +46,11 @@ jobs:
       # 心得写作台：slug/markdown 骨架 / 「今天读了」清单 / 进度时间戳
       - name: 心得写作台自测
         run: npm run check:note
+      # 心得互动：接口契约（点赞/留言/阅读数）+ 前端纯逻辑（访客标识/校验/离线降级）
+      - name: 心得互动接口回归
+        run: npm run check:api
+      - name: 心得互动前端逻辑自测
+        run: npm run check:reactions
 
       - name: 上传构建产物
         if: github.event_name != 'pull_request'

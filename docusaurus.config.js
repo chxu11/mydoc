@@ -54,6 +54,12 @@ const config = {
   // 客户端模块：记录阅读进度，驱动「苗圃」生长与「知识地图」点亮
   clientModules: [require.resolve('./src/clientModules/trackProgress.js')],
 
+  // 心得互动接口地址（miaoda-api 的公网地址，如 https://xxx.feishuapp.com）；
+  // 留空则不展示点赞 / 留言 / 阅读数，站点行为与接入前完全一致
+  customFields: {
+    myDocApiBase: process.env.MYDOC_API_BASE || '',
+  },
+
   // 本地插件：start/build 启动与 dev 每次重编译前，重扫 docs frontmatter 生成地图数据（src/data/tracks.json）
   plugins: [require.resolve('./scripts/gen-tracks-plugin')],
 

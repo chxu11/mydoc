@@ -178,8 +178,64 @@ SITE_URL=https://your.domain SITE_BASE_URL=/ npm run build
 
 `static/robots.txt` 里的 sitemap 地址需与 `SITE_URL` + `SITE_BASE_URL` 保持一致。
 
----
+## 心得互动（P0：点赞 / 留言 / 阅读数）
 
+读博文页底部的互动条由 `src/components/NoteReactions/` 渲染（`src/theme/BlogPostItem/index.js` 包一层主题，只在心得详情页追加），数据走独立的 Node 接口服务 `miaoda-api/`。**未配置 `MYDOC_API_BASE` 时不渲染**，站点行为与接入前完全一致。
+
+```
+心得详情页 ─▶ src/theme/BlogPostItem（包一层）─▶ NoteReactions ─▶ MYDOC_API_BASE/api/posts/:slug/*
+                                                                        │
+                           miaoda-api（server.mjs）─▶ PostgreSQL（DATABASE_URL）或本地 JSON（无数据库时）
+```
+
+**本地跑起来**
+
+```bash
+cd miaoda-api && npm install    # 只在用 PostgreSQL 时需要；纯本地文件存储可跳过
+npm start                       # http://localhost:8080/api/health，数据写 miaoda-api/data/dev-db.json
+npm run test                    # 等价于 node dev/check-api.mjs
+```
+
+另开一个终端起站点：`MYDOC_API_BASE=http://localhost:8080 npm start`（PowerShell：`$env:MYDOC_API_BASE="http://localhost:8080"; npm start`）。
+
+**环境变量（miaoda-api）**
+
+| 变量 | 作用 | 默认 |
+| --- | --- | --- |
+| `PORT` / `HOST` | 监听端口与地址 | `8080` / `0.0.0.0` |
+| `DATABASE_URL` | PostgreSQL 连接串；设置后走 pg，表结构见 `miaoda-api/db/schema.sql` | 空（写 JSON 文件） |
+| `MYDOC_API_DATA_FILE` | 无数据库时的数据文件 | `./data/dev-db.json` |
+| `MYDOC_API_ALLOWED_ORIGINS` | 允许跨域的前端来源，逗号分隔 | `https://chxu11.github.io,http://localhost:3000,http://127.0.0.1:3000` |
+| `MYDOC_API_ADMIN_TOKEN` | 留言审核口令；不配则管理接口 503 | 空 |
+
+**环境变量（站点构建时）**
+
+| 变量 | 作用 |
+| --- | --- |
+| `MYDOC_API_BASE` | 互动接口的公网地址（无尾斜杠）；留空 = 关闭互动条 |
+
+**接口一览**（统一返回 `{ok:true,data}` 或 `{ok:false,error:{code,message}}`）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/health` | 健康检查，返回存储类型 |
+| GET | `/api/posts/:slug/interactions?visitorId=` | 汇总：点赞数、我是否赞过、阅读数、已放行留言 |
+| POST / DELETE | `/api/posts/:slug/likes` | 点赞 `{visitorId}` / 取消 `?visitorId=`（同一访客同一篇只算一次） |
+| POST | `/api/posts/:slug/views` | 阅读数 `{visitorId}`（同一访客同一篇只计一次） |
+| POST | `/api/posts/:slug/comments` | 留言 `{visitorId,nickname?,body}`；入库待审，公开页不显示 |
+| GET | `/api/admin/comments?status=pending\|visible\|all&slug=` | 审核列表，请求头 `x-mydoc-admin-token` |
+| POST | `/api/admin/comments/:id` | `{action:"approve"\|"hide"\|"delete"}`，同样要管理口令 |
+
+**上线到妙搭（或任意支持 Node 的托管）**
+
+1. 准备 PostgreSQL（妙搭全栈应用自带数据库），执行 `miaoda-api/db/schema.sql` 建三张表；
+2. 在 `miaoda-api/` 安装依赖（`npm install`，会装 `pg`）并部署 `server.mjs`，配好上表环境变量；
+3. 仓库变量里加 `MYDOC_API_BASE=<接口公网地址>` 再构建站点；
+4. 审核留言：`curl -X POST <base>/api/admin/comments/<id> -H "x-mydoc-admin-token: <口令>" -H "Content-Type: application/json" -d "{\"action\":\"approve\"}"`。
+
+> `miaoda-api` 是不依赖框架的独立 Node 服务，不绑定特定平台；若改用妙搭全栈模板（NestJS + React），把 `src/app.js` 的路由与 `db/schema.sql` 搬进控制器即可。接口连不上时前端静默降级：按钮按本机记录（`localStorage`）切换、留言不可提交、页面其余部分不受影响。
+
+---
 ## 升级个人基础版后的优化路线（待实施）
 
 > 记录于 2026-12-25。当前账号为「个人免费版」，只能发布纯静态网页；**个人基础版（28 元/月，连续包月 22 元）解锁「发布网页的访问密码与数据库存储」**（可发布网页 5 → 10 个，每月 500 积分）。升级完成后按本文直接开工。价格与权益以 <https://qwenwork.cn/pricing> 为准。
